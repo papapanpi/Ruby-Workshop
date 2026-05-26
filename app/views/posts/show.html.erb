@@ -20,4 +20,24 @@
   <% if @post.published? %>
     <span class="inline-block bg-green-100 text-green-800 text-sm px-3 py-1 rounded-full">Published</span>
   <% end %>
+    <h2 class="font-bold text-2xl mt-8 mb-4">Comments</h2>
+
+  <% @post.comments.each do |comment| %>
+    <div class="border-b border-gray-200 py-3">
+      <p class="text-gray-800"><%= comment.body %></p>
+      <p class="text-sm text-gray-500"><%= comment.user&.email %> — <%= time_ago_in_words(comment.created_at) %> ago</p>
+    </div>
+  <% end %>
+
+  <% if user_signed_in? %>
+    <h3 class="font-medium text-lg mt-6 mb-2">Add a comment</h3>
+    <%= form_with(model: Comment.new, url: comments_path, data: { turbo: false }) do |f| %>
+      <%= f.hidden_field :post_id, value: @post.id %>
+      <div class="mb-3">
+        <%= f.text_area :body, rows: 3, placeholder: "Share your truth...",
+            class: "w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+      <%= f.submit "Comment", class: "bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 cursor-pointer" %>
+    <% end %>
+  <% end %>
 </div>
